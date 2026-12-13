@@ -1,12 +1,13 @@
 # KasirPro UMKM
 
-Demo kasir, produk dan stok, invoice, serta laporan keuangan UMKM.
+Aplikasi kasir, produk dan stok, invoice, pembayaran DP, serta laporan keuangan UMKM.
 
-## Akun demo
+## Fitur akses akun
 
-- Email: `admin@toko.com`
-- Kata sandi: `123456`
+- Pendaftaran dan login memakai email serta kata sandi pribadi.
+- Saat Firebase belum dikonfigurasi, akun dan data disimpan pada browser saat ini dengan localStorage.
+- Saat Firebase dikonfigurasi, autentikasi dan data dapat tersinkron melalui akun pengguna.
 
-## Batasan demo
+## Batasan situs statis
 
-Aplikasi ini berjalan sebagai situs statis. Akun demo dapat dilihat publik, dan akun, produk, transaksi, serta invoice disimpan di localStorage browser, bukan di server. Data tidak disinkronkan antarperangkat dan dapat hilang saat data browser dihapus. Gunakan hanya untuk mencoba; jangan masukkan data usaha, pelanggan, atau pembayaran yang sebenarnya.
+Akun dan data pada mode lokal tidak disinkronkan antarperangkat dan dapat hilang saat data browser dihapus. Jangan menyimpan kata sandi atau data sensitif di akun demo lokal. Untuk penggunaan lintas perangkat dan perlindungan data produksi, aktifkan Firebase Authentication dan Firestore dengan aturan akses per pengguna.
