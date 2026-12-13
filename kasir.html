@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KasirPro - Kasir UMKM</title>
+  <style>
+    :root{--green:#059669;--dark:#0f172a;--line:#e2e8f0;--muted:#64748b}
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f8fafc;color:#1e293b}
+    header{height:64px;background:var(--dark);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+    header h1{font-size:18px;margin:0}.brand{display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:10px;background:var(--green);display:grid;place-items:center;font-weight:bold}
+    .layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 64px)}
+    nav{background:#172033;padding:16px 12px}nav button{width:100%;border:0;border-radius:10px;padding:12px 14px;margin-bottom:6px;background:transparent;color:#cbd5e1;text-align:left;cursor:pointer;font-weight:bold}nav button.active{background:var(--green);color:white}
+    main{padding:24px}.view{display:none}.view.active{display:block}
+    .grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);gap:18px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px}
+    .toolbar{display:flex;gap:8px;margin-bottom:14px}.toolbar input,.toolbar select,.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:white}
+    .toolbar input{flex:1}.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .product{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:white}.product:hover{border-color:var(--green)}.product b{display:block;font-size:13px;height:34px}.product span{display:block;color:var(--green);font-weight:bold;margin-top:8px}.product small{color:var(--muted)}
+    .cart-item{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #f1f5f9;padding:10px 0}.qty{display:flex;align-items:center;gap:8px}.qty button{width:26px;height:26px;border:1px solid var(--line);border-radius:7px;background:white;cursor:pointer}
+    .totals{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.total-row{display:flex;justify-content:space-between;margin:7px 0}.grand{font-size:20px;font-weight:bold;color:var(--green)}
+    .field{margin-bottom:10px}.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:5px}.primary{width:100%;border:0;border-radius:10px;background:var(--green);color:white;padding:12px;font-weight:bold;cursor:pointer}.secondary{border:1px solid var(--line);background:white;border-radius:8px;padding:8px 10px;cursor:pointer}
+    table{width:100%;border-collapse:collapse;background:white}th,td{border-bottom:1px solid var(--line);padding:11px;text-align:left;font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.kpi{background:white;border:1px solid var(--line);border-radius:14px;padding:16px}.kpi small{color:var(--muted);font-weight:bold}.kpi b{display:block;font-size:20px;margin-top:8px}.kpi.profit{background:var(--green);color:white}.kpi.profit small{color:#d1fae5}
+    .actions{display:flex;gap:6px}.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:20;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.receipt{width:320px;background:white;padding:18px;font-family:monospace;color:black}.receipt h2{text-align:center;margin:0 0 4px}.receipt p{text-align:center;margin:3px 0;font-size:12px}.receipt hr{border:1px dashed #333}.modal-actions{position:absolute;top:20px;right:20px}.modal-actions button{border:0;border-radius:8px;padding:9px 12px;margin-left:5px;cursor:pointer}
+    #app{display:none}.auth{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#064e3b);z-index:50;display:grid;place-items:center;padding:16px}.auth-card{width:min(420px,100%);background:white;border-radius:18px;padding:24px}.auth-card h2{margin:0 0 6px}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:16px 0}.auth-tabs button{border:0;border-radius:9px;padding:9px;background:#eef2f7;cursor:pointer}.auth-tabs button.active{background:#059669;color:white}.auth-form.hidden{display:none}.strength{height:5px;border-radius:4px;background:#e2e8f0;margin-top:6px;overflow:hidden}.strength div{height:100%;width:0;background:#ef4444;transition:.2s}.auth-error{min-height:18px;color:#dc2626;font-size:12px}.invoice-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}.invoice-row{display:grid;grid-template-columns:minmax(180px,1fr) 70px 130px 130px 40px;gap:8px;margin-bottom:8px}.invoice-row input{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px}.invoice-document{width:100%;max-width:794px;min-height:900px;background:white;padding:38px;border:1px solid var(--line);color:#0f172a}.invoice-document table td,.invoice-document table th{vertical-align:top}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}nav{display:flex;overflow:auto}.layout nav button{white-space:nowrap;width:auto}.grid{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}header{padding:0 12px}main{padding:12px}.hide-mobile{display:none}}
+  </style>
+</head>
+<body>
+  <div id="authScreen" class="auth">
+    <div class="auth-card">
+      <div class="brand" style="color:#0f172a;margin-bottom:10px"><div class="logo">K</div><b>KasirPro UMKM</b></div>
+      <h2 id="authTitle">Masuk Akun</h2>
+      <p id="authSubtitle" style="color:#64748b;font-size:13px;margin-top:0">Gunakan akun yang terdaftar di perangkat ini</p>
+      <div class="auth-tabs">
+        <button id="loginTab" class="active" onclick="switchAuth('login')">Masuk</button>
+        <button id="registerTab" onclick="switchAuth('register')">Daftar</button>
+      </div>
+      <form id="loginForm" class="auth-form" onsubmit="login(event)">
+        <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="username" required></div>
+        <div class="field"><label>Kata sandi</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+        <div id="loginError" class="auth-error"></div>
+        <button class="primary" type="submit">Masuk</button>
+      </form>
+      <form id="registerForm" class="auth-form hidden" onsubmit="register(event)">
+        <div class="field"><label>Nama usaha</label><input id="regName" required></div>
+        <div class="field"><label>Email</label><input id="regEmail" type="email" autocomplete="username" required></div>
+        <div class="field"><label>Kata sandi</label><input id="regPassword" type="password" autocomplete="new-password" required oninput="checkPasswordStrength()"></div>
+        <div class="strength"><div id="strengthBar"></div></div>
+        <p id="strengthText" style="font-size:11px;color:#64748b">Minimal 12 karakter dengan huruf besar, angka, dan simbol</p>
+        <div id="registerError" class="auth-error"></div>
+        <button class="primary" type="submit">Daftar Akun Kuat</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app">
+  <header>
+    <div class="brand"><div class="logo">K</div><h1><span id="headerStore">KasirPro UMKM</span></h1></div>
+    <div style="display:flex;gap:8px"><span id="accountName" style="font-size:12px;color:#cbd5e1;padding-top:8px"></span><button class="secondary" onclick="logout()">Keluar</button></div>
+  </header>
+  <div class="layout">
+    <nav>
+      <button class="active" onclick="showView('pos',this)">Kasir & Nota</button>
+      <button onclick="showView('products',this)">Produk & Stok</button>
+      <button onclick="showView('invoice',this)">Buat Invoice</button>
+      <button onclick="showView('reports',this)">Laporan Keuangan</button>
+    </nav>
+    <main>
+      <section id="pos" class="view active">
+        <div class="grid">
+          <div>
+            <div class="toolbar"><input id="search" oninput="renderProducts()" placeholder="Cari produk..."></div>
+            <div id="productGrid" class="products"></div>
+          </div>
+          <div class="card">
+            <h3>Keranjang</h3>
+            <div id="cart"></div>
+            <div class="field"><label>Nama pelanggan</label><input id="customer" value="Pelanggan Umum"></div>
+            <div class="field"><label>Metode bayar</label><select id="payment"><option>Tunai</option><option>Transfer</option><option>QRIS</option><option>Tempo</option></select></div>
+            <div class="totals">
+              <div class="total-row"><span>Subtotal</span><b id="subtotal">Rp 0</b></div>
+              <div class="total-row"><span>Total</span><b id="grand" class="grand">Rp 0</b></div>
+              <button class="primary" onclick="checkout()">Simpan Transaksi & Cetak Nota</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="products" class="view">
+        <div class="card" style="margin-bottom:16px">
+          <h3 id="formTitle">Tambah Produk</h3>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+            <div class="field"><label>Nama</label><input id="pName"></div>
+            <div class="field"><label>Kategori</label><input id="pCategory" value="Umum"></div>
+            <div class="field"><label>Harga Modal</label><input id="pCost" type="number"></div>
+            <div class="field"><label>Harga Jual</label><input id="pPrice" type="number"></div>
+            <div class="field"><label>Stok</label><input id="pStock" type="number"></div>
+          </div>
+          <input id="pId" type="hidden"><button class="primary" style="width:auto" onclick="saveProduct()">Simpan Produk</button>
+        </div>
+        <div class="card" style="overflow:auto"><table><thead><tr><th>Nama</th><th>Kategori</th><th>Modal</th><th>Jual</th><th>Stok</th><th>Aksi</th></tr></thead><tbody id="productTable"></tbody></table></div>
+      </section>
+
+      <section id="invoice" class="view">
+        <div class="invoice-layout">
+          <div class="card">
+            <h3>Buat Invoice Manual</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr 180px;gap:10px">
+              <div class="field"><label>Nama pelanggan / instansi</label><input id="invCustomer"></div>
+              <div class="field"><label>No. WhatsApp / alamat</label><input id="invInfo"></div>
+              <div class="field"><label>Tanggal jatuh tempo</label><input id="invDue" type="date"></div>
+            </div>
+            <div id="invoiceRows"></div>
+            <button class="secondary" onclick="addInvoiceRow()">+ Tambah item</button>
+          </div>
+          <div class="card">
+            <div class="field"><label>Diskon (Rp)</label><input id="invDiscount" type="number" value="0" oninput="recalculateInvoice()"></div>
+            <div class="field"><label>Pajak (%)</label><input id="invTax" type="number" value="0" oninput="recalculateInvoice()"></div>
+            <div class="field"><label>Status</label><select id="invStatus"><option>BELUM LUNAS</option><option>LUNAS</option></select></div>
+            <hr>
+            <div class="total-row"><span>Subtotal</span><b id="invSubtotal">Rp 0</b></div>
+            <div class="total-row"><span>Total</span><b id="invTotal" class="grand">Rp 0</b></div>
+            <button class="primary" onclick="saveAndPrintInvoice()">Simpan & Cetak Invoice</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="reports" class="view">
+        <div class="kpis">
+          <div class="kpi"><small>TOTAL OMZET</small><b id="kpiRevenue">Rp 0</b></div>
+          <div class="kpi"><small>TOTAL MODAL</small><b id="kpiCost">Rp 0</b></div>
+          <div class="kpi profit"><small>LABA BERSIH</small><b id="kpiProfit">Rp 0</b></div>
+          <div class="kpi"><small>JUMLAH TRANSAKSI</small><b id="kpiCount">0</b></div>
+        </div>
+        <div class="card" style="overflow:auto"><table><thead><tr><th>No. Nota</th><th>Tanggal</th><th>Pelanggan</th><th>Total</th><th>Laba</th><th>Bayar</th></tr></thead><tbody id="txTable"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+  </div>
+  <div id="modal" class="modal">
+    <div class="modal-actions"><button onclick="window.print()" style="background:white">Cetak</button><button onclick="closeModal()" style="background:#e2e8f0">Tutup</button></div>
+    <div id="receipt" class="receipt"></div>
+  </div>
+  <script>
+    const accountsKey='kasir_accounts_v2', sessionKey='kasir_session';
+    function randomBytes(length){const bytes=new Uint8Array(length);crypto.getRandomValues(bytes);return bytes}
+    function bytesToBase64(bytes){let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary)}
+    function base64ToBytes(value){const binary=atob(value);return Uint8Array.from(binary,c=>c.charCodeAt(0))}
+    async function derivePassword(password,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},key,256);return bytesToBase64(new Uint8Array(bits))}
+    function getAccounts(){return JSON.parse(localStorage.getItem(accountsKey)||'[]')}
+    function passwordStrength(password){let score=0;if(password.length>=12)score++;if(/[a-z]/.test(password)&&/[A-Z]/.test(password))score++;if(/\d/.test(password))score++;if(/[^A-Za-z0-9]/.test(password))score++;return score}
+    function checkPasswordStrength(){const password=document.getElementById('regPassword').value,score=passwordStrength(password);const colors=['#ef4444','#f97316','#eab308','#22c55e'];const labels=['Terlalu lemah','Lemah','Cukup kuat','Kuat'];const bar=document.getElementById('strengthBar');bar.style.width=(score*25)+'%';bar.style.background=colors[Math.max(0,score-1)];document.getElementById('strengthText').textContent=labels[Math.max(0,score-1)]+' - minimal 12 karakter, huruf besar, angka, dan simbol'}
+    function switchAuth(type){const login=type==='login';document.getElementById('loginForm').classList.toggle('hidden',!login);document.getElementById('registerForm').classList.toggle('hidden',login);document.getElementById('loginTab').classList.toggle('active',login);document.getElementById('registerTab').classList.toggle('active',!login);document.getElementById('authTitle').textContent=login?'Masuk Akun':'Daftar Akun Baru'}
+    async function register(event){event.preventDefault();const name=document.getElementById('regName').value.trim(),email=document.getElementById('regEmail').value.trim().toLowerCase(),password=document.getElementById('regPassword').value,error=document.getElementById('registerError');error.textContent='';if(passwordStrength(password)<4){error.textContent='Kata sandi belum memenuhi semua persyaratan keamanan.';return}const accounts=getAccounts();if(accounts.some(a=>a.email===email)){error.textContent='Email sudah terdaftar.';return}const salt=randomBytes(16),hash=await derivePassword(password,salt);accounts.push({name,email,salt:bytesToBase64(salt),hash,iterations:150000,failures:0,lockUntil:0});localStorage.setItem(accountsKey,JSON.stringify(accounts));startSession({name,email});}
+    async function login(event){event.preventDefault();const email=document.getElementById('loginEmail').value.trim().toLowerCase(),password=document.getElementById('loginPassword').value,error=document.getElementById('loginError');error.textContent='';const accounts=getAccounts(),account=accounts.find(a=>a.email===email);if(!account){error.textContent='Email atau kata sandi salah.';return}if(account.lockUntil>Date.now()){const minutes=Math.ceil((account.lockUntil-Date.now())/60000);error.textContent=`Akun dikunci sementara selama ${minutes} menit.`;return}const hash=await derivePassword(password,base64ToBytes(account.salt));if(hash!==account.hash){account.failures=(account.failures||0)+1;if(account.failures>=5){account.lockUntil=Date.now()+15*60000;account.failures=0;error.textContent='Terlalu banyak percobaan. Akun dikunci 15 menit.'}else error.textContent=`Kata sandi salah. Sisa percobaan ${5-account.failures}.`;localStorage.setItem(accountsKey,JSON.stringify(accounts));return}account.failures=0;account.lockUntil=0;localStorage.setItem(accountsKey,JSON.stringify(accounts));startSession(account)}
+    function startSession(account){sessionStorage.setItem(sessionKey,JSON.stringify({name:account.name,email:account.email,started:Date.now()}));document.getElementById('authScreen').style.display='none';document.getElementById('app').style.display='block';document.getElementById('accountName').textContent=account.name;document.getElementById('headerStore').textContent=account.name}
+    function getSession(){try{return JSON.parse(sessionStorage.getItem(sessionKey))}catch{return null}}
+    function logout(){sessionStorage.removeItem(sessionKey);location.reload()}
+    function initAuth(){const session=getSession();if(session&&Date.now()-session.started<30*60000){startSession(session)}else{sessionStorage.removeItem(sessionKey);document.getElementById('authScreen').style.display='grid';document.getElementById('app').style.display='none';switchAuth('login')}}
+    const rupiah=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+    const today=()=>new Date().toISOString().slice(0,10);
+    let products=JSON.parse(localStorage.getItem('kasir_products')||'null')||[
+      {id:1,name:'Kopi Susu',category:'Minuman',cost:8000,price:16000,stock:30},
+      {id:2,name:'Roti Cokelat',category:'Makanan',cost:6000,price:12000,stock:25},
+      {id:3,name:'Kerupuk',category:'Camilan',cost:3000,price:7000,stock:50},
+      {id:4,name:'Air Mineral',category:'Minuman',cost:2500,price:5000,stock:60}
+    ];
+    let transactions=JSON.parse(localStorage.getItem('kasir_transactions')||'[]');
+    let cart=[];
+    function save(){localStorage.setItem('kasir_products',JSON.stringify(products));localStorage.setItem('kasir_transactions',JSON.stringify(transactions))}
+    function showView(id,button){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));button.classList.add('active');if(id==='products')renderProductTable();if(id==='reports')renderReports()}
+    function renderProducts(){const q=(document.getElementById('search').value||'').toLowerCase();document.getElementById('productGrid').innerHTML=products.filter(p=>p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)).map(p=>`<div class="product" onclick="addToCart(${p.id})"><b>${p.name}</b><small>Stok: ${p.stock}</small><span>${rupiah(p.price)}</span></div>`).join('')||'<p>Tidak ada produk.</p>'}
+    function addToCart(id){const p=products.find(x=>x.id===id);if(!p||p.stock<=0)return alert('Stok habis');const x=cart.find(i=>i.id===id);if(x){if(x.qty>=p.stock)return alert('Stok tidak mencukupi');x.qty++}else cart.push({...p,qty:1});renderCart();renderProducts()}
+    function qty(id,d){const x=cart.find(i=>i.id===id);if(!x)return;if(d<0&&x.qty===1){cart=cart.filter(i=>i.id!==id)}else{x.qty+=d}renderCart();renderProducts()}
+    function renderCart(){document.getElementById('cart').innerHTML=cart.length?cart.map(x=>`<div class="cart-item"><div><b>${x.name}</b><br><small>${rupiah(x.price)}</small></div><div class="qty"><button onclick="qty(${x.id},-1)">-</button><b>${x.qty}</b><button onclick="qty(${x.id},1)">+</button></div></div>`).join(''):'<p style="color:#94a3b8;font-size:13px">Keranjang kosong</p>';const total=cart.reduce((a,x)=>a+x.price*x.qty,0);document.getElementById('subtotal').textContent=rupiah(total);document.getElementById('grand').textContent=rupiah(total)}
+    function checkout(){if(!cart.length)return alert('Keranjang masih kosong');const total=cart.reduce((a,x)=>a+x.price*x.qty,0),cost=cart.reduce((a,x)=>a+x.cost*x.qty,0);const tx={id:'INV-'+Date.now().toString().slice(-8),date:today(),time:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),customer:document.getElementById('customer').value||'Pelanggan Umum',payment:document.getElementById('payment').value,items:cart.map(x=>({...x})),total,cost,profit:total-cost};cart.forEach(x=>{const p=products.find(p=>p.id===x.id);if(p)p.stock-=x.qty});transactions.unshift(tx);cart=[];save();renderCart();renderProducts();renderReports();openReceipt(tx)}
+    function openReceipt(tx){document.getElementById('receipt').innerHTML=`<h2>KASIRPRO UMKM</h2><p>Jl. Raya UMKM No. 88</p><hr><p style="text-align:left">No: ${tx.id}<br>Tgl: ${tx.date} ${tx.time}<br>Plg: ${tx.customer}<br>Bayar: ${tx.payment}</p><hr>${tx.items.map(x=>`<p style="text-align:left">${x.name}<br>${x.qty} x ${rupiah(x.price)} &nbsp; <b>${rupiah(x.qty*x.price)}</b></p>`).join('')}<hr><p style="text-align:right;font-weight:bold">TOTAL ${rupiah(tx.total)}</p><hr><p>Terima kasih!</p>`;document.getElementById('modal').classList.add('open')}
+    function closeModal(){document.getElementById('modal').classList.remove('open')}
+    function saveProduct(){const name=document.getElementById('pName').value.trim(),category=document.getElementById('pCategory').value.trim(),cost=Number(document.getElementById('pCost').value),price=Number(document.getElementById('pPrice').value),stock=Number(document.getElementById('pStock').value),id=document.getElementById('pId').value;if(!name||price<0)return alert('Lengkapi nama dan harga');if(id){const p=products.find(x=>x.id===Number(id));Object.assign(p,{name,category,cost,price,stock})}else products.push({id:Date.now(),name,category,cost,price,stock});save();document.getElementById('pName').value='';document.getElementById('pCost').value='';document.getElementById('pPrice').value='';document.getElementById('pStock').value='';document.getElementById('pId').value='';document.getElementById('formTitle').textContent='Tambah Produk';renderProductTable();renderProducts()}
+    function editProduct(id){const p=products.find(x=>x.id===id);document.getElementById('pId').value=p.id;document.getElementById('pName').value=p.name;document.getElementById('pCategory').value=p.category;document.getElementById('pCost').value=p.cost;document.getElementById('pPrice').value=p.price;document.getElementById('pStock').value=p.stock;document.getElementById('formTitle').textContent='Edit Produk'}
+    function deleteProduct(id){if(confirm('Hapus produk ini?')){products=products.filter(x=>x.id!==id);save();renderProductTable();renderProducts()}}
+    function renderProductTable(){document.getElementById('productTable').innerHTML=products.map(p=>`<tr><td>${p.name}</td><td>${p.category}</td><td>${rupiah(p.cost)}</td><td>${rupiah(p.price)}</td><td>${p.stock}</td><td class="actions"><button class="secondary" onclick="editProduct(${p.id})">Edit</button><button class="secondary" onclick="deleteProduct(${p.id})">Hapus</button></td></tr>`).join('')}
+    function renderReports(){const revenue=transactions.reduce((a,x)=>a+x.total,0),cost=transactions.reduce((a,x)=>a+x.cost,0),profit=transactions.reduce((a,x)=>a+x.profit,0);document.getElementById('kpiRevenue').textContent=rupiah(revenue);document.getElementById('kpiCost').textContent=rupiah(cost);document.getElementById('kpiProfit').textContent=rupiah(profit);document.getElementById('kpiCount').textContent=transactions.length;document.getElementById('txTable').innerHTML=transactions.map(x=>`<tr><td>${x.id}</td><td>${x.date} ${x.time}</td><td>${x.customer}</td><td>${rupiah(x.total)}</td><td>${rupiah(x.profit)}</td><td>${x.payment}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada transaksi.</td></tr>'}
+    let invoices=JSON.parse(localStorage.getItem('kasir_invoices')||'[]');
+    function addInvoiceRow(){const id='inv-'+Date.now()+Math.random().toString(36).slice(2);const row=document.createElement('div');row.className='invoice-row';row.id=id;row.innerHTML=`<input class="inv-name" placeholder="Nama barang / jasa"><input class="inv-qty" type="number" value="1" min="1" oninput="recalculateInvoice()"><input class="inv-cost" type="number" value="0" min="0" oninput="recalculateInvoice()" placeholder="Modal"><input class="inv-price" type="number" value="0" min="0" oninput="recalculateInvoice()" placeholder="Harga"><button class="secondary" onclick="removeInvoiceRow('${id}')">x</button>`;document.getElementById('invoiceRows').appendChild(row);recalculateInvoice()}
+    function removeInvoiceRow(id){document.getElementById(id).remove();recalculateInvoice()}
+    function recalculateInvoice(){let subtotal=0,cost=0;document.querySelectorAll('.invoice-row').forEach(row=>{const qty=Number(row.querySelector('.inv-qty').value)||0,price=Number(row.querySelector('.inv-price').value)||0,modal=Number(row.querySelector('.inv-cost').value)||0;subtotal+=qty*price;cost+=qty*modal});const discount=Math.max(0,Number(document.getElementById('invDiscount').value)||0),tax=Math.max(0,Number(document.getElementById('invTax').value)||0),afterDiscount=Math.max(0,subtotal-discount),taxAmount=afterDiscount*tax/100,total=afterDiscount+taxAmount;document.getElementById('invSubtotal').textContent=rupiah(subtotal);document.getElementById('invTotal').textContent=rupiah(total);return{subtotal,cost,total,taxAmount}}
+    function saveAndPrintInvoice(){const customer=document.getElementById('invCustomer').value.trim(),info=document.getElementById('invInfo').value.trim(),due=document.getElementById('invDue').value,status=document.getElementById('invStatus').value;if(!customer)return alert('Nama pelanggan wajib diisi');const items=[];document.querySelectorAll('.invoice-row').forEach(row=>{const name=row.querySelector('.inv-name').value.trim(),qty=Number(row.querySelector('.inv-qty').value)||0,cost=Number(row.querySelector('.inv-cost').value)||0,price=Number(row.querySelector('.inv-price').value)||0;if(name&&qty&&price)items.push({name,qty,cost,price})});if(!items.length)return alert('Isi minimal satu barang atau jasa');const calc=recalculateInvoice(),discount=Number(document.getElementById('invDiscount').value)||0,tax=Number(document.getElementById('invTax').value)||0,invoice={id:'INV-'+Date.now().toString().slice(-8),date:today(),due,customer,info,status,items,subtotal:calc.subtotal,cost:calc.cost,discount,tax,taxAmount:calc.taxAmount,total:calc.total,profit:calc.total-calc.cost};invoices.unshift(invoice);localStorage.setItem('kasir_invoices',JSON.stringify(invoices));openInvoiceDocument(invoice)}
+    function openInvoiceDocument(inv){const session=getSession(),storeName=session?.name||'KasirPro UMKM';document.getElementById('receipt').style.width='794px';document.getElementById('receipt').style.fontFamily='Arial,sans-serif';document.getElementById('receipt').innerHTML=`<div class="invoice-document" style="margin:auto"><div style="display:flex;justify-content:space-between;border-bottom:3px solid #059669;padding-bottom:18px"><div><h1 style="margin:0;color:#059669">${storeName}</h1><p>Invoice Penagihan</p></div><div style="text-align:right"><h2 style="margin:0">INVOICE</h2><b>#${inv.id}</b><p>Status: ${inv.status}</p></div></div><div style="display:grid;grid-template-columns:1fr 1fr;margin:24px 0"><div><small>Kepada Yth.</small><h3>${inv.customer}</h3><p>${inv.info||'-'}</p></div><div style="text-align:right"><p>Tanggal: ${inv.date}</p><p>Jatuh tempo: ${inv.due||'-'}</p></div></div><table style="margin-bottom:20px"><thead><tr><th>No</th><th>Deskripsi</th><th>Qty</th><th>Harga</th><th>Jumlah</th></tr></thead><tbody>${inv.items.map((item,i)=>`<tr><td>${i+1}</td><td>${item.name}</td><td>${item.qty}</td><td>${rupiah(item.price)}</td><td>${rupiah(item.qty*item.price)}</td></tr>`).join('')}</tbody></table><div style="margin-left:auto;width:280px"><div class="total-row"><span>Subtotal</span><b>${rupiah(inv.subtotal)}</b></div><div class="total-row"><span>Diskon</span><b>-${rupiah(inv.discount)}</b></div><div class="total-row"><span>Pajak ${inv.tax}%</span><b>${rupiah(inv.taxAmount)}</b></div><div class="total-row"><span>Total</span><b class="grand">${rupiah(inv.total)}</b></div></div></div>`;document.getElementById('modal').classList.add('open')}
+    function closeModal(){document.getElementById('modal').classList.remove('open');document.getElementById('receipt').style.width='320px';document.getElementById('receipt').style.fontFamily='monospace'}
+    function resetData(){if(confirm('Hapus transaksi, invoice, dan kembalikan data produk demo?')){localStorage.removeItem('kasir_products');localStorage.removeItem('kasir_transactions');localStorage.removeItem('kasir_invoices');location.reload()}}
+    initAuth();
+    renderProducts();renderCart();renderProductTable();renderReports();addInvoiceRow();
+  </script>
+</body>
+</html>
